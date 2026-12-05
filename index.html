@@ -426,19 +426,24 @@ const wEl=document.getElementById('wanted'),wt=document.getElementById('wt');let
 window.onCrime=()=>{if(chase>0||garage||modMode)return;chase=30;wEl.style.display='block'};
 const sL=new T.PointLight(0xff0000,0,25);S.add(sL);
 loadCar(window.POLB,tpl,tw,"Polis",()=>{
-for(let i=0;i<2;i++){const g=tpl.clone(true);g.scale.setScalar(.82);g.position.set(DOOR[0],0,DOOR[1]);g.visible=false;S.add(g);cops.push({g,in:true,i,h:Math.random()*6,v:0,t:rnd(),sp:g.children.slice(0,4).map(p=>p.children[0]),fr:g.children.slice(0,4).filter((p,j)=>tw[j].front),s:0,stuck:0})}
+for(let i=0;i<6;i++){const g=tpl.clone(true);g.scale.setScalar(.82);g.position.set(DOOR[0],0,DOOR[1]);g.visible=false;S.add(g);cops.push({g,in:true,i,h:Math.random()*6,v:0,t:rnd(),sp:g.children.slice(0,4).map(p=>p.children[0]),fr:g.children.slice(0,4).filter((p,j)=>tw[j].front),s:0,stuck:0})}
 let lt=performance.now();
 (function up(t){requestAnimationFrame(up);const dt=Math.min(.05,(t-lt)/1000);lt=t;
 if(chase>0&&!garage&&!modMode){chase-=dt;wt.textContent=Math.max(0,Math.ceil(chase));if(chase<=0){chase=0;wEl.style.display='none';cops.forEach(c=>c.t=rnd())}}
 window.CHASE=chase;flash+=dt;const on=Math.floor(flash*6)%2;
 cmc.pol_red.emissiveIntensity=chase>0?(on?5:.2):.2;cmc.pol_blue.emissiveIntensity=chase>0?(on?.2:5):.2;wEl.style.background=on?'rgba(200,0,0,.8)':'rgba(0,40,200,.8)';
 let best=null,bd=1e9;
-for(const c of cops){const p=c.g.position;const ch=chase>0&&!garage&&!modMode;if(c.in){if(!ch)continue;c.in=false;c.g.visible=true;p.set(DOOR[0]+c.i*4-2,0,DOOR[1]);c.h=Math.PI/2*-1+Math.PI;c.h=-Math.PI/2;c.v=8;c.stuck=0}
-const tx=ch?st.x:DOOR[0],tz=ch?st.z:DOOR[1],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
+for(const c of cops){const p=c.g.position;const ch=chase>0&&!garage&&!modMode;if(c.in){if(!ch)continue;c.in=false;c.g.visible=true;c.stuck=0;
+if(c.i<2){p.set(DOOR[0]+c.i*4-2,0,DOOR[1]);c.h=-Math.PI/2;c.v=8}
+else{const sv=Math.hypot(st.vx,st.vz),hx=sv>2?st.vx/sv:Math.sin(st.h),hz=sv>2?st.vz/sv:Math.cos(st.h);let q=null;
+for(let k=0;k<40&&!q;k++){const f=55+(c.i-2)*18+Math.random()*25,lat=(Math.random()-.5)*30,x=st.x+hx*f-hz*lat,z=st.z+hz*f+hx*lat;if(!inBox(x,z,3))q=[x,z]}
+if(!q)q=[st.x+hx*80,st.z+hz*80];p.set(q[0],0,q[1]);c.h=Math.atan2(-(st.z-q[1]),st.x-q[0]);c.v=0;c.wait=c.i==2?1.5:0}}
+if(c.wait>0){c.wait-=dt}const pd=Math.hypot(st.x-p.x,st.z-p.z),sv2=Math.hypot(st.vx,st.vz),tL=Math.min(2.5,pd/32),side=((c.i%3)-1)*(pd>25?6:0),px2=sv2>1?-st.vz/sv2:0,pz2=sv2>1?st.vx/sv2:0;
+const tx=ch?st.x+st.vx*tL+px2*side:DOOR[0],tz=ch?st.z+st.vz*tL+pz2*side:DOOR[1],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
 if(!ch&&d<6){c.in=true;c.g.visible=false;continue}
 const ta=Math.atan2(-dz,dx);let r=ta-c.h;r=Math.atan2(Math.sin(r),Math.cos(r));
 const tv=ch?(d<8?Math.max(3,Math.hypot(st.vx,st.vz)):Math.min(38,6+d*.5)):9*(Math.abs(r)>1?.4:1);
-c.v+=(tv-c.v)*Math.min(1,(ch?1.6:1)*dt);if(c.stuck>0){c.stuck-=dt;c.v=-4}
+c.v+=((c.wait>0?0:tv)-c.v)*Math.min(1,(ch?2.2:1)*dt);if(c.stuck>0){c.stuck-=dt;c.v=-4}
 c.h+=Math.max(-1,Math.min(1,r*2))*Math.min(1.6,Math.abs(c.v)/4)*dt*Math.sign(c.v||1);
 const fx=Math.cos(c.h),fz=-Math.sin(c.h);let nx=p.x+fx*c.v*dt,nz=p.z+fz*c.v*dt;
 if(inBox(nx,nz,2)){if(!inBox(nx,p.z,2))nz=p.z;else if(!inBox(p.x,nz,2))nx=p.x;else{nx=p.x;nz=p.z;c.stuck=1;if(!ch)c.t=rnd()}}
