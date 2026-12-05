@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>S-Class Sürüş</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--fg:#fff;--bg:rgba(0,0,0,.45)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9db7d1;font-family:system-ui,sans-serif;color:var(--fg)}
@@ -16,10 +16,43 @@ canvas{display:block}
 #mod h2{margin:0 0 6px;font-size:18px}#mod h4{margin:12px 0 6px;font-size:13px;opacity:.8;text-transform:uppercase}#mod .sw{display:inline-block;width:30px;height:30px;border-radius:50%;margin:3px;cursor:pointer;border:2px solid #fff3}
 #mod .sw.on{border-color:#fff}#mod button{margin:3px;padding:8px 10px;border:0;border-radius:8px;background:#333;color:#fff;cursor:pointer}#mod button.on{background:#e8b923;color:#111;font-weight:700}#mod #mx{width:100%;margin-top:14px;background:#c62828;font-size:16px}
 #modHint{position:fixed;left:50%;top:20%;transform:translateX(-50%);background:var(--bg);padding:10px 18px;border-radius:12px;display:none;font-size:18px}
-@media(max-width:600px){#mod{top:auto;height:45%;left:12px;width:auto}}</style></head><body>
+@media(max-width:600px){#mod{top:auto;height:45%;left:12px;width:auto}}</style><style>
+#joy,#ped,#mtop{display:none}
+@media(pointer:coarse){
+html,body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tc{display:none!important}#hud{left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;padding:6px 14px;text-align:center}#spd{font-size:30px}
+#joy{display:block;position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:150px;height:150px;border-radius:50%;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.35);z-index:5;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px #0006}
+#ped{display:flex;position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:10px;align-items:flex-end;z-index:5}
+#ped div{touch-action:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;border:2px solid rgba(255,255,255,.35)}
+#pG{width:78px;height:120px;background:rgba(30,160,60,.6)}#pB{width:78px;height:90px;background:rgba(200,40,40,.6)}#pH{width:56px;height:56px;background:rgba(0,0,0,.45);font-size:12px!important}
+#ped div.on{filter:brightness(1.6);transform:scale(.96)}
+#mtop{display:flex;position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));flex-direction:column;gap:8px;z-index:5}
+#mtop button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;touch-action:none}
+body.ingar #joy,body.ingar #ped,body.ingar #mtop{display:none}
+#garage{width:calc(100% - 40px);max-width:420px;box-sizing:border-box}#garage button{font-size:20px;padding:12px 20px}
+}
+@media(pointer:coarse) and (orientation:portrait){#joy{width:130px;height:130px}#pG{height:105px}}
+</style></head><body>
 <div id="help"><b>W/↑</b> gaz · <b>S/↓</b> fren/geri · <b>A D/←→</b> direksiyon<br><b>Boşluk</b> el freni · <b>C</b> kamera · <b>R</b> sıfırla<br><b>L</b> far · <b>Q/E</b> sinyal · <b>H</b> dörtlü</div>
 <div id="garage"><small>GARAJ</small><h2 id="gname"></h2><div><button id="gp">◀</button><button id="gs">SÜR</button><button id="gn">▶</button></div><div id="gprice" style="font-size:15px;margin-top:2px"></div><small>← → seç · Enter başla · oyunda G: garaj</small></div>
-<div id="money" style="position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top,0px));background:var(--bg);padding:8px 14px;border-radius:12px;font-size:20px;font-weight:700;z-index:4">0 ₺</div><div id="wanted" style="position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:8px 18px;border-radius:12px;font-size:20px;font-weight:800;display:none;z-index:7;color:#fff">🚨 POLİS KOVALIYOR: <span id="wt">30</span> sn</div><div id="hud"><div id="spd">0</div><small>km/h</small></div>
+<div id="money" style="position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top,0px));background:var(--bg);padding:8px 14px;border-radius:12px;font-size:20px;font-weight:700;z-index:4">0 ₺</div><div id="wanted" style="position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:8px 18px;border-radius:12px;font-size:20px;font-weight:800;display:none;z-index:7;color:#fff">🚨 POLİS KOVALIYOR: <span id="wt">30</span> sn</div><script>if('ontouchstart' in window||navigator.maxTouchPoints>0){const st=document.createElement('style');let t='';for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r.media&&/coarse/.test(r.media.mediaText)&&!/orientation/.test(r.media.mediaText))for(const q of r.cssRules)t+=q.cssText}catch(e){}}st.textContent=t;document.head.appendChild(st)}</script><div id="joy"><div id="knob"></div></div><div id="ped"><div id="pH">EL<br>FRENİ</div><div id="pB">FREN</div><div id="pG">GAZ</div></div>
+<div id="mtop"><button id="mG">🏠</button><button id="mC">🎥</button><button id="mL">💡</button><button id="mZ">⚠</button><button id="mQ">⇦</button><button id="mE">⇨</button></div>
+<script>(()=>{const j=document.getElementById('joy'),kn=document.getElementById('knob');let id=null,cx=0,cy=0;window.JSX=0;
+const mv=(x,y)=>{const R=j.clientWidth/2-20;let dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}kn.style.transform='translate('+dx+'px,'+dy+'px)';
+const nx=dx/R,ny=dy/R;JSX=Math.abs(nx)<.12?0:Math.max(-1,Math.min(1,nx*1.15));k.KeyW=ny<-.35?1:k.KeyW&&jg?1:0;jg=ny<-.35;k.KeyS=ny>.35?1:sB?1:0};let jg=false,sB=false;
+j.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];id=t.identifier;const r=j.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(t.clientX,t.clientY)},{passive:false});
+j.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id)mv(t.clientX,t.clientY)},{passive:false});
+const end=e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;kn.style.transform='';JSX=0;if(jg){jg=false;if(!gP)k.KeyW=0}if(!sB)k.KeyS=0}};j.addEventListener('touchend',end);j.addEventListener('touchcancel',end);
+let gP=false;const ped=(el,c,set)=>{const e=document.getElementById(el);e.addEventListener('touchstart',ev=>{ev.preventDefault();k[c]=1;set&&set(true);e.classList.add('on');navigator.vibrate&&navigator.vibrate(10)},{passive:false});
+const off=ev=>{ev.preventDefault();k[c]=0;set&&set(false);e.classList.remove('on')};e.addEventListener('touchend',off);e.addEventListener('touchcancel',off)};
+ped('pG','KeyW',v=>gP=v);ped('pB','KeyS',v=>sB=v);ped('pH','Space');
+const tb=(id,f)=>document.getElementById(id).addEventListener('touchstart',e=>{e.preventDefault();f()},{passive:false});
+tb('mG',()=>openG());tb('mC',()=>cam=(cam+1)%3);tb('mL',()=>{headOn=!headOn;setLights()});tb('mZ',()=>setSig(2));tb('mQ',()=>setSig(-1));tb('mE',()=>setSig(1));
+(function u(){requestAnimationFrame(u);document.body.classList.toggle('ingar',garage||modMode)})();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+})();</script>
+<div id="hud"><div id="spd">0</div><small>km/h</small></div>
 <div id="tc"><button id="bGa">🏠</button><button id="bLt">💡</button><button id="bSL">⇦</button><button id="bSR">⇨</button><button id="bHz">⚠</button><button id="bL">◀</button><button id="bR">▶</button><button id="bB">■</button><button id="bG">▲</button></div>
 <script>window.onerror=(m,s,l)=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:60px;left:16px;right:16px;background:#900;color:#fff;padding:8px;z-index:99;font-size:12px';d.textContent='Hata: '+m+' (satır '+l+')';document.body.appendChild(d)}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -161,7 +194,7 @@ if(dn)vf-=(vf>0?32:9)*dt;
 vf-=vf*(.12+Math.abs(vf)*.004)*dt;if(!up&&!dn&&Math.abs(vf)<.3)vf=0;
 const hb=k.Space;if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),22*dt);
 vl*=Math.exp(-(hb?1.2:5.5)*dt);
-const target=((lf?1:0)-(rt?1:0))*(.55/(1+Math.abs(vf)*.05));st.steer+=(target-st.steer)*Math.min(1,7*dt);
+const target=(window.JSX?-JSX:((lf?1:0)-(rt?1:0)))*(.55/(1+Math.abs(vf)*.05));st.steer+=(target-st.steer)*Math.min(1,7*dt);
 st.h+=st.steer*vf/2.9*dt;
 const nfx=Math.sin(st.h),nfz=Math.cos(st.h),nrx=Math.cos(st.h),nrz=-Math.sin(st.h);
 st.vx=nfx*vf+nrx*vl;st.vz=nfz*vf+nrz*vl;st.x+=st.vx*dt;st.z+=st.vz*dt;
