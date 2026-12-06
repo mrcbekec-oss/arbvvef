@@ -441,7 +441,7 @@ const far=(x,z)=>{let best=null;for(let k=0;k<400;k++){const an=Math.random()*6.
 const amsg=document.createElement('div');amsg.style.cssText='position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(255,255,255,.9);color:#c00;padding:6px 14px;border-radius:10px;font-weight:700;display:none;z-index:7';document.body.appendChild(amsg);
 const knock=i=>{const n=npcs[i];if(!n||n.down)return;n.down=1;if(!A.q.includes(i)&&A.vic!==i)A.q.push(i)};
 window.KNOCK=i=>{if(MP.host!==false)knock(i);else MP.ev&&MP.ev({t:'hit',i})};
-const copHit=i=>{const c=cops[i];if(!c||!c.g.visible||c.dead)return;c.hits=(c.hits||0)+1;if(c.hits>=25){c.dead=15;c.v=0}};
+const copHit=i=>{const c=cops[i];if(!c||!c.g.visible||c.dead)return;c.hits=(c.hits||0)+1;if(c.hits>=10){c.dead=15;c.v=0}};
 window.COPHIT=i=>{if(MP.host!==false)copHit(i);else MP.ev&&MP.ev({t:'cop',i})};
 MP.onEvent=e=>{if(e&&e.t=='hit')knock(e.i);if(e&&e.t=='cop')copHit(e.i)};
 function simAmb(dt){const p=ag.position;if(A.st&&!npcs[A.vic])A.st=0;
@@ -661,7 +661,7 @@ for(let s=.5;s<best;s+=.5){const q=o.clone().addScaledVector(d,s);if(q.y<=0||inB
 let copI=-1;(window.COPS||[]).forEach((c,ci)=>{if(!c.g.visible||c.dead)return;const v=c.g.position.clone().setY(.8).sub(o),al=v.dot(d);if(al>0&&al<best&&v.clone().addScaledVector(d,-al).length()<1.4){best=al;end=o.clone().addScaledVector(d,al);hitN=-2;copI=ci}});
 let pv=null;if(window.PVPRAY){pv=PVPRAY(o,d,best);if(pv){best=pv.al;end=o.clone().addScaledVector(d,pv.al);hitN=-3}}
 if(pv)PVPHIT(pv.k,W.dmg*(pv.head?2:1)*(pv.car?.5:1),pv.head);
-else if(hitN>=0){window.KNOCK&&KNOCK(hitN);window.onCrime&&onCrime()}else if(hitN==-2){window.onCrime&&onCrime();if(copI>=0&&window.COPHIT){COPHIT(copI);const c=COPS[copI],n=Math.min(25,(c.hits||0)+((window.MP||{}).host!==false?0:1));copTag.textContent=n>=25?'🚓 POLİS ÖLDÜ!':'🚓 '+n+' / 25';copTag.style.display='block';clearTimeout(copTag.t);copTag.t=setTimeout(()=>copTag.style.display='none',1200)}}
+else if(hitN>=0){window.KNOCK&&KNOCK(hitN);window.onCrime&&onCrime()}else if(hitN==-2){window.onCrime&&onCrime();if(copI>=0&&window.COPHIT){COPHIT(copI);const c=COPS[copI],n=Math.min(10,(c.hits||0)+((window.MP||{}).host!==false?0:1));copTag.textContent=n>=10?'🚓 POLİS ÖLDÜ!':'🚓 '+n+' / 10';copTag.style.display='block';clearTimeout(copTag.t);copTag.t=setTimeout(()=>copTag.style.display='none',1200)}}
 const hit=hitN!=-1;if(hit)anyHit=true;if(!first)first=[+end.x.toFixed(2),+end.y.toFixed(2),+end.z.toFixed(2),hit?1:0];shotFx(me.gun,end,hit)}
 if(anyHit){hitT=.25;snd(1400,900,.06,.15,'triangle')}
 P.shots=(P.shots||0)+1;P.end=first;
