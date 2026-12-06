@@ -593,7 +593,7 @@ addEventListener('keydown',e=>{if(e.code=='KeyF'&&!garage&&!modMode)tog();if(!FO
 addEventListener('keyup',e=>{if(e.code=='KeyJ')firing=false});
 // fare: pointer lock ile bakis
 const cvs=()=>R.domElement;
-const isUI=t=>t&&t.closest&&t.closest('button,#mm,#garage,#tc,#mtop,#ped,#joy,input,a');
+const isUI=t=>t&&t.closest&&t.closest('button,#mm,#garage,#tc,#mtop,#ped,#joy,input,a,#chat,#chatB');
 addEventListener('mousedown',e=>{if(!FOOT||e.button!=0||isUI(e.target))return;if(!MOB&&document.pointerLockElement!==cvs()){try{const r=cvs().requestPointerLock&&cvs().requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(er){}}firing=true;shoot()});
 addEventListener('contextmenu',e=>{if(FOOT)e.preventDefault()});
 addEventListener('mouseup',e=>{if(e.button==0)firing=false});
@@ -722,6 +722,27 @@ if(!big){const a=Math.atan2(M.z-st.z,M.x-st.x),r=H-12,px=H+Math.cos(a)*Math.min(
 c.save();c.translate(X(st.x),Y(st.z));c.rotate(Math.atan2(Math.cos(st.h),Math.sin(st.h)));c.shadowColor='#00e5ff';c.shadowBlur=10;c.fillStyle='#fff';c.beginPath();c.moveTo(10,0);c.lineTo(-7,6);c.lineTo(-4,0);c.lineTo(-7,-6);c.closePath();c.fill();c.restore();
 c.restore();c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.85)';c.beginPath();if(!big)c.arc(H,H,H-3,0,6.283);else c.rect(2,2,W-4,W-4);c.stroke();if(!big){c.fillStyle='#e53935';c.beginPath();c.arc(H,10,9,0,6.283);c.fill();c.fillStyle='#fff';c.font='bold 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('K',H,10.5)}if(big){c.fillStyle='#fff';c.font='bold 16px system-ui';c.textAlign='left';c.fillText('Harita (M / dokun: kapat)  ● para  M market  G garaj  P polis  🔵 oyuncu  ✕ helikopter',10,22)}
 })(lt)})();</script>
+<style>
+#chat{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(236px + env(safe-area-inset-bottom,0px));width:min(72vw,340px);z-index:9;pointer-events:none;font:600 14px system-ui,sans-serif}
+#chatL div{background:rgba(0,0,0,.55);color:#fff;padding:5px 9px;border-radius:9px;margin-top:4px;word-wrap:break-word;transition:opacity .6s;text-shadow:0 1px 2px #000}
+#chatL b{color:#ffd54f}
+#chatF{display:none;margin-top:6px;gap:6px;pointer-events:auto}
+#chat.open #chatF{display:flex}#chat.open #chatL div{opacity:1!important}
+#chatI{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.7);color:#fff;outline:none}
+#chatS{font-size:18px;border:0;border-radius:12px;background:#e8b923;color:#111;padding:0 16px;font-weight:800}
+#chatB{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(184px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:21px;z-index:9;touch-action:manipulation}
+#chat.open~#chatB{display:none}
+</style>
+<div id="chat"><div id="chatL"></div><div id="chatF"><input id="chatI" maxlength="80" placeholder="Mesaj yaz…" autocomplete="off" enterkeyhint="send"><button id="chatS">➤</button></div></div><button id="chatB" title="Sohbet (T)">💬</button>
+<script>(()=>{const box=document.getElementById('chat'),L=document.getElementById('chatL'),I=document.getElementById('chatI'),B=document.getElementById('chatB'),Sd=document.getElementById('chatS');
+window.CHATADD=(n,t)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=n+': ';d.append(b,document.createTextNode(t));L.appendChild(d);while(L.children.length>6)L.firstChild.remove();setTimeout(()=>d.style.opacity=0,12000);setTimeout(()=>d.remove(),30000)};
+const open=()=>{box.classList.add('open');setTimeout(()=>I.focus(),30);if(document.pointerLockElement)document.exitPointerLock()},close=()=>{box.classList.remove('open');I.blur()};
+const send=()=>{const t=I.value.trim().slice(0,80);I.value='';if(t){window.CHATM=[Date.now(),t];CHATADD(localStorage.getItem('isim')||'Ben',t)}close()};
+B.addEventListener('click',e=>{e.stopPropagation();open()});Sd.addEventListener('click',e=>{e.stopPropagation();send()});
+['keydown','keyup','keypress'].forEach(ev=>I.addEventListener(ev,e=>{e.stopPropagation();if(ev=='keydown'){if(e.key=='Enter'){e.preventDefault();send()}else if(e.key=='Escape')close()}}));
+['touchstart','touchend','mousedown','mouseup','pointerdown'].forEach(ev=>{box.addEventListener(ev,e=>e.stopPropagation());B.addEventListener(ev,e=>e.stopPropagation())});
+addEventListener('keydown',e=>{if(document.activeElement===I)return;if((e.code=='KeyT'||e.code=='Enter')&&!garage&&!modMode){e.preventDefault();open()}});
+})();</script>
 <div id="online" style="position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55);padding:6px 12px;border-radius:10px;font-size:13px;z-index:4;display:none"></div>
 <script>
 // ===== ÇOK OYUNCULU (Firebase) — Firebase konsolundaki ayarları buraya yapıştır =====
@@ -753,12 +774,13 @@ db.ref('players').on('value',sn=>{const all=sn.val()||{},now=Date.now();const li
 for(const k in all){if(k===id)continue;const d=all[k];if(now-(d.t||0)>15000)continue;live.push(k);const o=others[k]||(others[k]={});
 const src=GR()[d.c]||mer;if(o.c!==d.c||o.n!==d.n||o.cnt!==mcount(src))mk(o,d);
 if(o.pm&&d.p!=null&&o.col!==d.p){o.pm.color.setHex(d.p);o.col=d.p}
+if(d.m&&o.ms!==d.m[0]){if(o.ms!==undefined||now-d.m[0]<20000)window.CHATADD&&CHATADD(d.n||'?',d.m[1]);o.ms=d.m[0]}
 o.d=d;if(!o.p)o.p={x:d.x,z:d.z,h:d.h}}
 for(const k in others)if(!all[k]||now-(all[k].t||0)>15000){S.remove(others[k].g);if(others[k].hm)S.remove(others[k].hm.g);delete others[k]}
 live.sort();const wasHost=MP.host;MP.host=live[0]===id;if(MP.host&&!wasHost)wRef.onDisconnect().remove();
 MP.players=Object.keys(others).map(k=>{const d=others[k].d||{};return{id:k,n:d.n,x:d.x||0,z:d.z||0,vx:d.vx||0,vz:d.vz||0,w:!!d.w&&!d.g}});
 oEl.style.display='block';oEl.textContent='🌐 Online: '+(Object.keys(others).length+1)+' oyuncu'+(MP.host?' · host':'')});
-setInterval(()=>{const g=!!(garage||modMode);me.set({n:name,x:+st.x.toFixed(2),z:+st.z.toFixed(2),h:+st.h.toFixed(3),c:sel,p:myCol(),vx:+(st.vx||0).toFixed(1),vz:+(st.vz||0).toFixed(1),v:+(st.vf||0).toFixed(1),w:(window.CHASE||0)>0&&!g?1:0,g:g?1:0,f:window.FOOT&&window.FOOTP?[+FOOTP.x.toFixed(2),+FOOTP.z.toFixed(2),+FOOTP.h.toFixed(2),+FOOTP.y.toFixed(2),+FOOTP.pitch.toFixed(2),FOOTP.shots||0,...(FOOTP.end||[0,0,0,0])]:0,t:firebase.database.ServerValue.TIMESTAMP})},100);
+setInterval(()=>{const g=!!(garage||modMode);me.set({n:name,x:+st.x.toFixed(2),z:+st.z.toFixed(2),h:+st.h.toFixed(3),c:sel,p:myCol(),vx:+(st.vx||0).toFixed(1),vz:+(st.vz||0).toFixed(1),v:+(st.vf||0).toFixed(1),w:(window.CHASE||0)>0&&!g?1:0,g:g?1:0,f:window.FOOT&&window.FOOTP?[+FOOTP.x.toFixed(2),+FOOTP.z.toFixed(2),+FOOTP.h.toFixed(2),+FOOTP.y.toFixed(2),+FOOTP.pitch.toFixed(2),FOOTP.shots||0,...(FOOTP.end||[0,0,0,0])]:0,m:window.CHATM||0,t:firebase.database.ServerValue.TIMESTAMP})},100);
 setInterval(()=>{if(MP.host&&MP.snapshot&&Object.keys(others).length)wRef.set(MP.snapshot())},170);
 let lt=performance.now();(function up(t){requestAnimationFrame(up);const dt=Math.min(.05,(t-lt)/1000);lt=t;
 for(const k in others){const o=others[k];if(!o.g||!o.d)continue;const a=Math.min(1,10*dt);o.p.x+=(o.d.x-o.p.x)*a;o.p.z+=(o.d.z-o.p.z)*a;let r=o.d.h-o.p.h;r=Math.atan2(Math.sin(r),Math.cos(r));o.p.h+=r*a;
