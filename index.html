@@ -750,18 +750,18 @@ addEventListener('keydown',e=>{if(document.activeElement===I)return;if((e.code==
 })();</script>
 <script>(()=>{// ===== OTOMATIK GRAFIK KALITESI (FPS'e gore) =====
 const dpr=devicePixelRatio||1,mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-const LV=[{pr:.5,sh:0},{pr:.7,sh:0},{pr:.85,sh:1,ms:1024},{pr:1,sh:1,ms:2048},{pr:Math.min(dpr,1.5),sh:1,ms:2048}];
+const LV=[{pr:.8,sh:0},{pr:1,sh:0},{pr:1,sh:1,ms:1024},{pr:Math.min(dpr,1.5),sh:1,ms:2048}];
 const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
-let lv=+localStorage.getItem('gfx');if(!(lv>=0&&lv<LV.length))lv=weak?1:mob?2:4;
+let lv=+localStorage.getItem('gfx2');if(!(lv>=0&&lv<LV.length))lv=weak?1:mob?2:3;
 let shOn=null;const mats=()=>{const s=new Set();S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>s.add(m))});s.forEach(m=>m.needsUpdate=true)};
 const apply=()=>{const L=LV[lv];R.setPixelRatio(Math.min(L.pr,dpr));R.setSize(innerWidth,innerHeight);
 if(shOn!==L.sh){shOn=L.sh;R.shadowMap.enabled=!!L.sh;sun.castShadow=!!L.sh;if(shOn!==null)mats()}
 if(L.sh&&sun.shadow.mapSize.x!==L.ms){sun.shadow.mapSize.set(L.ms,L.ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-localStorage.setItem('gfx',lv)};apply();
-let fr=0,t0=performance.now(),good=0,ups=0;
+localStorage.setItem('gfx2',lv)};apply();
+let fr=0,t0=performance.now(),good=0,bad=0,ups=0;const born=performance.now();
 const tick=t=>{requestAnimationFrame(tick);fr++;const el=t-t0;if(el<2000)return;const fps=fr*1000/el;fr=0;t0=t;
-if(document.hidden)return;
-if(fps<38&&lv>0){lv--;good=0;apply()}else if(fps>56&&lv<LV.length-1&&ups<6){if(++good>=3){lv++;ups++;good=0;apply()}}else good=0;window.GFX={lv,fps:Math.round(fps)}};
+if(document.hidden||t-born<8000)return;
+if(fps<26&&lv>0){if(++bad>=2){lv--;bad=0;good=0;apply()}}else{bad=0;if(fps>50&&lv<LV.length-1&&ups<6){if(++good>=2){lv++;ups++;good=0;apply()}}else good=0}window.GFX={lv,fps:Math.round(fps)}};
 requestAnimationFrame(tick);addEventListener('resize',()=>setTimeout(apply,50));
 })();</script>
 <div id="online" style="position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55);padding:6px 12px;border-radius:10px;font-size:13px;z-index:4;display:none"></div>
