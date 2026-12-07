@@ -189,7 +189,7 @@ function step(dt){
 const fx=Math.sin(st.h),fz=Math.cos(st.h),rx=Math.cos(st.h),rz=-Math.sin(st.h);
 let vf=st.vx*fx+st.vz*fz,vl=st.vx*rx+st.vz*rz;
 let NF=!window.FOOT,up=NF&&(k.KeyW||k.ArrowUp),dn=NF&&(k.KeyS||k.ArrowDown),lf=NF&&(k.KeyA||k.ArrowLeft),rt=NF&&(k.KeyD||k.ArrowRight);
-const BUG=sel>=11;let apS=null;if(window.AP&&sel>=11&&NF&&window.getM&&getM()){const m=getM(),dx=m.x-st.x,dz=m.z-st.z,dd=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-st.h;a=Math.atan2(Math.sin(a),Math.cos(a));apS=Math.max(-1,Math.min(1,a*2.5));const tv=(dd<60?15:33.34)*(Math.abs(a)>1?.5:1);up=vf<tv;dn=vf>tv+3;lf=rt=false}
+const BUG=sel>=11;let apS=null;if(window.AP&&sel>=11&&NF&&window.getM&&getM()){const r=APsteer(getM(),vf,dt);apS=r.s;up=r.up;dn=r.dn;lf=rt=false}
 if(up)vf+=(vf<0?30:BUG?14*(1+.25*((window.MODS&&MODS[sel]&&MODS[sel].eng)||0)):16*(1+.25*((window.MODS&&MODS[sel]&&MODS[sel].eng)||0))*(1-Math.abs(vf)/vmax))*dt;
 if(dn)vf-=(vf>0?32*Math.max(1,vmax/55)*(BUG?1.3:1):9)*dt;
 vf-=vf*(BUG?.01:(.12+Math.abs(vf)*.004))*dt;if(BUG&&vf>vmax)vf=vmax;if(!up&&!dn&&Math.abs(vf)<.3)vf=0;
@@ -1106,6 +1106,27 @@ EL.intensity=Math.max(0,EL.intensity-dt*30);
 if(shake>0){shake=Math.max(0,shake-dt*1.2);C.position.x+=(Math.random()-.5)*shake;C.position.y+=(Math.random()-.5)*shake}
 })(lt);
 })();</script>
+<script>(function(){
+const near=[];let nt=0,stuck=0,rev=0,revS=0,mem=0,memT=0;
+function hit(x,z,m){for(const b of near)if(x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)return true;return false}
+function clear(h,L){const sx=Math.sin(h),cz=Math.cos(h);for(let d=2;d<=L;d+=1.5){const x=st.x+sx*d,z=st.z+cz*d;if(hit(x,z,.6)||hit(x+cz*1.1,z-sx*1.1,.2)||hit(x-cz*1.1,z+sx*1.1,.2))return d}return 99}
+window.APsteer=function(m,vf,dt){
+ nt-=dt;if(nt<=0){nt=.25;near.length=0;for(const b of (window.CBOX||[]))if(b[1]>st.x-80&&b[0]<st.x+80&&b[3]>st.z-80&&b[2]<st.z+80)near.push(b)}
+ const dx=m.x-st.x,dz=m.z-st.z,dd=Math.hypot(dx,dz),want=Math.atan2(dx,dz),N=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ // sıkıştıysa geri vites
+ if(rev>0){rev-=dt;return{s:revS,up:false,dn:true}}
+ if(Math.abs(vf)<1.5&&dd>8){stuck+=dt;if(stuck>1.2){stuck=0;rev=1.3;revS=(Math.random()<.5?-1:1);mem=-revS*.9;memT=3;return{s:revS,up:false,dn:true}}}else stuck=0;
+ const L=Math.max(14,Math.min(45,vf*1.6)),Lt=Math.min(L,dd);
+ // en iyi yönü seç: hedefe en yakın, önü açık açı
+ let best=null,bs=-1e9;
+ for(let i=-12;i<=12;i++){const off=i*0.13,h=st.h+off,c=clear(h,L);const toT=Math.abs(N(h-want)),ok=c>=Lt-.5;
+  let sc=(ok?100:c*2)-toT*25-Math.abs(off)*4;if(memT>0)sc-=Math.abs(off-mem)*6;
+  if(sc>bs){bs=sc;best={off,c}}}
+ if(memT>0)memT-=dt;
+ const s=Math.max(-1,Math.min(1,best.off*2.8));
+ let tv=dd<60?15:33.34;const fc=clear(st.h,L);if(fc<L)tv=Math.min(tv,Math.max(6,fc*.9));if(Math.abs(best.off)>.8)tv=Math.min(tv,12);
+ return{s,up:vf<tv,dn:vf>tv+3}
+}})();</script>
 <div id="banner" style="position:fixed;left:50%;top:28%;transform:translate(-50%,-50%) scale(.8);background:rgba(10,10,14,.82);color:#fff;padding:14px 26px;border-radius:16px;border:2px solid #e8b923;font:800 clamp(18px,4.5vw,28px) system-ui,sans-serif;z-index:12;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center;max-width:86vw"></div>
 <script>(()=>{const b=document.getElementById('banner');let tm;window.BANNER=t=>{b.textContent=t;b.style.opacity=1;b.style.transform='translate(-50%,-50%) scale(1)';clearTimeout(tm);tm=setTimeout(()=>{b.style.opacity=0;b.style.transform='translate(-50%,-50%) scale(.8)'},3500)}})();</script>
 <div id="online" style="position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55);padding:6px 12px;border-radius:10px;font-size:13px;z-index:4;display:none"></div>
