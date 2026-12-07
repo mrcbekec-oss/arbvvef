@@ -190,7 +190,7 @@ const fx=Math.sin(st.h),fz=Math.cos(st.h),rx=Math.cos(st.h),rz=-Math.sin(st.h);
 let vf=st.vx*fx+st.vz*fz,vl=st.vx*rx+st.vz*rz;
 const NF=!window.FOOT,up=NF&&(k.KeyW||k.ArrowUp),dn=NF&&(k.KeyS||k.ArrowDown),lf=NF&&(k.KeyA||k.ArrowLeft),rt=NF&&(k.KeyD||k.ArrowRight);
 const BUG=sel>=11;if(up)vf+=(vf<0?30:BUG?14*(1+.25*((window.MODS&&MODS[sel]&&MODS[sel].eng)||0)):16*(1+.25*((window.MODS&&MODS[sel]&&MODS[sel].eng)||0))*(1-Math.abs(vf)/vmax))*dt;
-if(dn)vf-=(vf>0?32:9)*dt;
+if(dn)vf-=(vf>0?32*Math.max(1,vmax/55)*(BUG?1.3:1):9)*dt;
 vf-=vf*(BUG?.01:(.12+Math.abs(vf)*.004))*dt;if(BUG&&vf>vmax)vf=vmax;if(!up&&!dn&&Math.abs(vf)<.3)vf=0;
 const hb=k.Space;if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),22*dt);
 vl*=Math.exp(-(hb?1.2:5.5)*dt);
